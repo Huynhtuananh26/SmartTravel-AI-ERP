@@ -1,0 +1,41 @@
+# Biến môi trường chứa API Key & Discord Webhook bí mật (TUYỆT ĐỐI KHÔNG PUSH LÊN GITHUB)
+.env
+.env.*
+!.env.example
+
+# Python / Backend
+__pycache__/
+backend/__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+.venv/
+venv/
+backend/data/
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+*.log
+
+# Hệ điều hành & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Thành phẩm Media & Tài nguyên dựng Video nặng (tránh làm nặng GitHub repo)
+/deliverables/
+/deliverables/*.mp4
+/deliverables/*.webm
+scripts/deliverables/tmp/
+scripts/deliverables/audio/
+scripts/deliverables/shots/
+scripts/deliverables/__pycache__/
+

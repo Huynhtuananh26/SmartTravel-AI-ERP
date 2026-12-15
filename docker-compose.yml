@@ -1,0 +1,58 @@
+name: smarttravel_erp
+
+services:
+  smarttravel_backend:
+    container_name: smarttravel_backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8100:8100"
+    environment:
+      - DATABASE_PATH=/app/data/smarttravel.db
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
+      - TZ=Asia/Ho_Chi_Minh
+    volumes:
+      - smarttravel_data:/app/data
+    networks:
+      - smarttravel_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 8s
+
+  smarttravel_frontend:
+    container_name: smarttravel_frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8100}
+    ports:
+      - "5100:80"
+    depends_on:
+      smarttravel_backend:
+        condition: service_healthy
+    networks:
+      - smarttravel_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  smarttravel_data:
+    name: smarttravel_data
+
+networks:
+  smarttravel_network:
+    name: smarttravel_network
+    driver: bridge
